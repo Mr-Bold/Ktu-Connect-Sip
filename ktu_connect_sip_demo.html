@@ -1,150 +1,643 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="KTU Connect student information portal">
-    <title>KTU Connect SIP</title>
-    <link rel="icon" type="image/png" href="icon.min.png">
-    <style>
-        :root {
-            color-scheme: light;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #30343b;
-            background: #f5f6f8;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KTU Connect SIP — Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+      background: #f5f6f8;
+      color: #343a40;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        * {
-            box-sizing: border-box;
-        }
+    /* ================= VIEW 1: WELCOME SCREEN ================= */
+    #welcomeView {
+      display: block;
+    }
+    .topbar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      background: #376eae;
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,.12);
+    }
+    .brand {
+      height: 56px;
+      width: 247px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 14px;
+      background: #2e6099;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      object-fit: contain;
+    }
+    .welcome-main {
+      min-height: calc(100vh - 56px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: center;
+      padding: 42px 20px 60px;
+    }
+    .welcome {
+      width: 100%;
+      max-width: 620px;
+    }
+    .main-mark {
+      display: block;
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 25px;
+      object-fit: contain;
+    }
+    .welcome h1 {
+      margin: 0 0 28px;
+      font-size: clamp(32px, 4vw, 56px);
+      line-height: 1.25;
+      font-weight: 300;
+      letter-spacing: .3px;
+    }
+    .login-button {
+      border: 1px solid #2e6099;
+      border-radius: 3px;
+      background: #376eae;
+      color: white;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 84px;
+      min-height: 40px;
+    }
+    .login-button:hover { background: #2e6099; }
+    .forgot {
+      margin-top: 24px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .forgot strong { display: block; font-weight: 700; }
+    .forgot a {
+      color: #376eae;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .forgot a:hover { text-decoration: underline; }
 
-        body {
-            min-width: 320px;
-            min-height: 100vh;
-            margin: 0;
-            background: #f5f6f8;
-        }
+    /* ================= VIEW 2: SPLIT LOGIN SCREEN ================= */
+    #loginView {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+    }
+    #loginView.active {
+      display: flex;
+    }
 
-        .topbar {
-            display: flex;
-            align-items: center;
-            min-height: 52px;
-            padding: 0 14px;
-            background: #356eae;
-            box-shadow: 0 1px 3px rgb(22 46 77 / 20%);
-        }
+    /* Left Hero Panel */
+    .hero-panel {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 56px;
+      color: #ffffff;
+      background:
+        linear-gradient(135deg, rgba(16, 33, 56, 0.85) 0%, rgba(28, 49, 77, 0.72) 100%),
+        url('https://idn.ktu.edu.gh/resources/emlje/login/custom/img/login-bg.jpg') center/cover no-repeat;
+    }
+    .hero-content {
+      max-width: 520px;
+      z-index: 1;
+    }
+    .hero-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 160, 23, 0.25);
+      border: 1px solid rgba(242, 183, 5, 0.45);
+      color: #f6c23e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      margin: 0 0 18px;
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.3px;
+    }
+    .hero-subtitle {
+      margin: 0 0 28px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 400;
+    }
+    .hero-quote {
+      border-left: 3px solid #f6c23e;
+      padding: 6px 0 6px 16px;
+      margin: 0 0 38px;
+      font-style: italic;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #fff;
+    }
 
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #fff;
-            font-size: 19px;
-            font-weight: 500;
-            text-decoration: none;
-        }
+    /* Right Form Panel */
+    .form-panel {
+      flex: 1;
+      background: #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px 38px 36px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .crest-wrapper {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 20px;
+    }
+    .crest-img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+    }
+    .login-card h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .login-card .subtitle {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: #64748b;
+    }
+    .portal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: #eff4ff;
+      color: #1e40af;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .form-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px; /* Prevents automatic zoom on iOS Safari */
+      color: #0f172a;
+      background: #fefce8;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      border-color: #03256c;
+      box-shadow: 0 0 0 3px rgba(3, 37, 108, 0.12);
+    }
+    .password-input {
+      padding-right: 46px;
+      letter-spacing: 1px;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 8px;
+      width: 36px;
+      height: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .toggle-password:hover {
+      color: #0f172a;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 14px 0 20px;
+      font-size: 13.5px;
+      color: #475569;
+      cursor: pointer;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #03256c;
+      cursor: pointer;
+    }
+    .forgot-password-link {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0b3b8c;
+      text-decoration: none;
+      margin-bottom: 22px;
+      padding: 4px 0;
+    }
+    .forgot-password-link:hover {
+      text-decoration: underline;
+    }
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      background: #03256c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover {
+      background: #021a4d;
+    }
+    .form-feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 11px 13px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .form-feedback.show {
+      display: block;
+    }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #64748b;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      color: #0f172a;
+      text-decoration: underline;
+    }
 
-        .brand img {
-            width: 26px;
-            height: 26px;
-        }
+    /* ================= TABLET & MOBILE RESPONSIVENESS ================= */
+    @media (max-width: 900px) {
+      #loginView.active {
+        flex-direction: column;
+      }
+      .hero-panel {
+        flex: none;
+        padding: 32px 24px 48px;
+      }
+      .hero-quote {
+        margin-bottom: 22px;
+      }
+      .form-panel {
+        flex: 1;
+        align-items: flex-start;
+        padding: 0 16px 36px;
+        margin-top: -24px; /* Overlaps hero banner cleanly on mobile */
+        z-index: 2;
+        background: transparent;
+      }
+      #loginView {
+        background: #eef2f6;
+      }
+    }
 
-        main {
-            display: flex;
-            min-height: calc(100vh - 52px);
-            justify-content: center;
-            padding: 38px 20px 72px;
-            text-align: center;
-        }
+    @media (max-width: 520px) {
+      /* View 1 Mobile */
+      .brand {
+        width: 100%;
+        justify-content: flex-start;
+        font-size: 18px;
+      }
+      .welcome-main {
+        padding: 40px 18px 48px;
+      }
+      .main-mark {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 20px;
+      }
+      .welcome h1 {
+        font-size: 32px;
+        margin-bottom: 24px;
+      }
+      .login-button {
+        width: 100%;
+        max-width: 240px;
+        height: 44px;
+        font-size: 15px;
+      }
+      .forgot {
+        font-size: 15px;
+      }
 
-        .welcome {
-            width: min(100%, 520px);
-        }
+      /* View 2 Mobile */
+      .hero-panel {
+        padding: 26px 20px 44px;
+        background-position: center 20%;
+      }
+      .hero-pill {
+        font-size: 10px;
+        padding: 5px 11px;
+        margin-bottom: 12px;
+      }
+      .hero-title {
+        font-size: 26px;
+        margin-bottom: 8px;
+      }
+      .hero-subtitle {
+        font-size: 14px;
+        margin-bottom: 16px;
+      }
+      .hero-quote {
+        font-size: 13px;
+        margin-bottom: 18px;
+        padding: 4px 0 4px 12px;
+      }
+      .hero-badges {
+        gap: 8px;
+      }
+      .hero-badge {
+        font-size: 11.5px;
+        padding: 5px 10px;
+      }
 
-        .welcome-logo {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 24px;
-        }
-
-        h1 {
-            margin: 0 0 26px;
-            color: #343840;
-            font-size: clamp(32px, 5vw, 48px);
-            font-weight: 300;
-            line-height: 1.34;
-            letter-spacing: 0.02em;
-        }
-
-        .login-link {
-            display: inline-block;
-            padding: 10px 18px;
-            border: 1px solid #2e66a5;
-            border-radius: 4px;
-            background: #356eae;
-            color: #fff;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: background-color 150ms ease, border-color 150ms ease;
-        }
-
-        .login-link:hover,
-        .login-link:focus-visible {
-            border-color: #244f82;
-            background: #2b5d96;
-        }
-
-        .password-help {
-            margin: 22px 0 0;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        .password-help strong {
-            display: block;
-        }
-
-        .password-help a {
-            color: #356eae;
-            text-decoration: none;
-        }
-
-        .password-help a:hover,
-        .password-help a:focus-visible {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-            main {
-                padding-top: 54px;
-            }
-
-            .welcome-logo {
-                width: 64px;
-                height: 64px;
-            }
-        }
-    </style>
+      .form-panel {
+        padding: 0 14px 28px;
+        margin-top: -22px;
+      }
+      .login-card {
+        padding: 28px 20px 26px;
+        border-radius: 14px;
+      }
+      .crest-wrapper,
+      .crest-img {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 14px;
+      }
+      .login-card h2 {
+        font-size: 21px;
+      }
+      .login-card .subtitle {
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+      .portal-tag {
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+    }
+  </style>
 </head>
 <body>
+
+  <!-- ================= VIEW 1: WELCOME PAGE ================= -->
+  <div id="welcomeView">
     <header class="topbar">
-        <a class="brand" href="./ktu_connect_sip_demo.html" aria-label="KTU Connect home">
-            <img src="icon.min.png" alt="">
-            <span>Connect SIP</span>
-        </a>
+      <div class="brand">
+        <img class="brand-mark" src="icon.min.png" alt="Connect SIP mark">
+        <span>Connect SIP</span>
+      </div>
     </header>
 
-    <main>
-        <section class="welcome" aria-labelledby="welcome-title">
-            <img class="welcome-logo" src="icon.min.png" alt="KTU Connect logo">
-            <h1 id="welcome-title">Welcome To<br>KTU Connect SIP!</h1>
-            <a class="login-link" href="https://connect.ktu.edu.gh/">Login</a>
-            <p class="password-help">
-                <strong>Forgotten your password?</strong>
-                <a href="https://connect.ktu.edu.gh/">Click here to reset</a>
-            </p>
-        </section>
+    <main class="welcome-main">
+      <section class="welcome" aria-labelledby="welcome-title">
+        <img class="main-mark" src="icon.min.png" alt="Connect SIP mark">
+
+        <h1 id="welcome-title">Welcome To<br>KTU Connect SIP!</h1>
+
+        <button class="login-button" type="button" id="loginButton">Login</button>
+
+        <div class="forgot">
+          <strong>Forgotten your password?</strong>
+          <span>Click <a href="#" id="resetLink">here</a> to reset</span>
+        </div>
+      </section>
     </main>
+  </div>
+
+  <!-- ================= VIEW 2: KTU CONNECT LOGIN PAGE ================= -->
+  <div id="loginView">
+    <!-- Top/Left Hero Banner -->
+    <section class="hero-panel">
+      <div class="hero-content">
+        <span class="hero-pill">KTU CONNECT</span>
+        <h1 class="hero-title">Koforidua Technical University</h1>
+        <p class="hero-subtitle">Management Information System</p>
+
+        <blockquote class="hero-quote">
+          "Empowering Excellence Through Technology"
+        </blockquote>
+
+        <div class="hero-badges">
+          <span class="hero-badge">📚 Academics</span>
+          <span class="hero-badge">💳 Finance</span>
+          <span class="hero-badge">📊 Reports</span>
+          <span class="hero-badge">🎓 Students</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom/Right Form Card -->
+    <section class="form-panel">
+      <div class="login-card">
+        <div class="crest-wrapper">
+          <img class="crest-img" src="images.png" alt="KTU Crest">
+        </div>
+
+        <h2>Sign In</h2>
+        <p class="subtitle">Sign in to access your KTU Connect portal</p>
+
+        <div class="portal-tag">
+          <span>→ STUDENT PORTAL</span>
+        </div>
+
+        <form id="signInForm">
+          <div class="form-group">
+            <label for="username">Username or email</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="username"
+                class="form-control"
+
+                placeholder="Enter your username or email"
+                autocomplete="username"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="password"
+                class="form-control password-input"
+
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password">
+                <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <label class="remember-row">
+            <input type="checkbox" id="rememberMe" />
+            <span>Remember me on this device</span>
+          </label>
+
+          <a href="#" class="forgot-password-link" id="cardForgotLink">Forgot password?</a>
+
+          <button type="submit" class="submit-btn">SIGN IN</button>
+
+          <div class="form-feedback" id="formFeedback" role="status">
+            Demo mode: Authentication is disabled in this UI mockup.
+          </div>
+        </form>
+
+        <a href="#" class="back-link" id="backToWelcome">← Back to Connect SIP Welcome</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const welcomeView = document.getElementById('welcomeView');
+    const loginView = document.getElementById('loginView');
+    const loginButton = document.getElementById('loginButton');
+    const resetLink = document.getElementById('resetLink');
+    const backToWelcome = document.getElementById('backToWelcome');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const signInForm = document.getElementById('signInForm');
+    const formFeedback = document.getElementById('formFeedback');
+    const cardForgotLink = document.getElementById('cardForgotLink');
+
+    function openLoginPage() {
+      welcomeView.style.display = 'none';
+      loginView.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    loginButton.addEventListener('click', openLoginPage);
+
+    resetLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      openLoginPage();
+      formFeedback.textContent = 'Demo mode: Enter your KTU email to reset your password.';
+      formFeedback.classList.add('show');
+    });
+
+    backToWelcome.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginView.classList.remove('active');
+      welcomeView.style.display = 'block';
+      formFeedback.classList.remove('show');
+      window.scrollTo(0, 0);
+    });
+
+    togglePassword.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      passwordInput.style.letterSpacing = isHidden ? 'normal' : '1px';
+    });
+
+    signInForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formFeedback.textContent = 'Demo mode: Sign-in clicked for ' + document.getElementById('username').value + '. No data was transmitted.';
+      formFeedback.classList.add('show');
+    });
+
+    cardForgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      formFeedback.textContent = 'Demo mode: Password reset link would be sent to your institutional email.';
+      formFeedback.classList.add('show');
+    });
+  </script>
 </body>
 </html>
